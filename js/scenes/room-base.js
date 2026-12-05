@@ -16,6 +16,7 @@
 //   setup(R)       → 房間自己的初始化（可省略）
 //   playful(name, R) → 沒在玩關卡時點到東西的反應，處理了就回傳 true（可省略）
 import { div, wait, burst, stageRect, toStage, stageW, onFit } from '../core/dom.js';
+import { logError } from '../core/guard.js';
 import { speak } from '../core/voice.js';
 import { playMusic, sfx } from '../core/audio.js';
 import { state, addStar, doneToday } from '../core/store.js';
@@ -236,7 +237,7 @@ export async function runRoom(root, app, spec) {
       await g.run(R);
       finished = true;
     } catch (e) {
-      if (e !== ABORT) console.error(e);
+      if (e !== ABORT) { console.error(e); logError(e, `game:${spec.id}`); }
     }
     gameEnd(finished && alive);
     if (!alive) return;
@@ -253,7 +254,7 @@ export async function runRoom(root, app, spec) {
       if (alive && lifeMultReady(R, spec.id) && !timeUp()) {
         gameBegin(members, 'life.mult');
         let ok = false;
-        try { await lifeMult(R, spec.id); ok = true; } catch (e) { if (e !== ABORT) console.error(e); }
+        try { await lifeMult(R, spec.id); ok = true; } catch (e) { if (e !== ABORT) { console.error(e); logError(e, 'life.mult'); } }
         gameEnd(ok && alive);
         if (!alive) return;
       }

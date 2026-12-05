@@ -28,6 +28,7 @@ import { mountAirport, mountPenghu, mountHehuan, mountHuadong } from './scenes/f
 import { mountRest, mountSleep } from './ui/rest.js';
 import { openParent } from './ui/parent.js';
 import { moodCheck } from './ui/mood.js';
+import { installGuard, logError } from './core/guard.js';
 import { pruneLogs, snapMult } from './core/stats.js';
 import { needInstallGuide, showInstallGuide } from './ui/install.js';
 import { syncNow, setupSync } from './core/sync.js';
@@ -35,6 +36,8 @@ import { syncNow, setupSync } from './core/sync.js';
 const SCREENS = { opening, town: mountTown, ride: mountRide, house, bedroom, bath, kitchen, living, school, market: mountMarket, park: mountPark, clinic: mountClinic, farm: mountFarm, police: mountPolice, draw, world: mountWorld, trip: mountTrip, fire: mountFire, mrt: mountMrt, library: mountLibrary, post: mountPost, garbage: mountGarbage, aquarium: mountAquarium, beach: mountBeach, zoo: mountZoo, pier: mountPier, thao: mountThao, airport: mountAirport, penghu: mountPenghu, hehuan: mountHehuan, huadong: mountHuadong, fame: mountFame, fest: mountFest, rest: mountRest, sleep: mountSleep };
 const ROOMS = ['town', 'ride', 'house', 'bedroom', 'bath', 'kitchen', 'living', 'school', 'market', 'park', 'clinic', 'farm'];
 let current = null;
+let curName = '';
+let lastRescue = 0;
 
 // 現在應該去哪：睡覺時間 → 睡覺；發條休息中 → 休息；不然到小鎮地圖
 function route() {
@@ -84,8 +87,15 @@ const app = {
     ctx.onLeave = (f) => ctx.leave.push(f);
     ctx.alive = () => !ctx.dead;
     current = ctx;
+    curName = name;
     if (app.profile && CAST_OF_SCREEN[name]) meet(CAST_OF_SCREEN[name]);   // 到了這裡就認識這裡的明星（名人堂會亮）
-    Promise.resolve(SCREENS[name](root, ctx)).catch((e) => console.error(e));
+    Promise.resolve(SCREENS[name](root, ctx)).catch((e) => {
+      console.error(e);
+      if (ctx.dead) return;
+      logError(e, `mount:${name}`);
+      // 防卡死：這個畫面出錯了，回到小鎮（5 秒內不重複，避免一直跳）
+      if (!['town', 'opening'].includes(name) && Date.now() - lastRescue > 5000) { lastRescue = Date.now(); setTimeout(() => { if (current === ctx) app.go('town'); }, 600); }
+    });
   },
 };
 window.__app = app;   // 測試用
@@ -94,6 +104,7 @@ pruneLogs();
 snapMult();
 setupStage(document.getElementById('stage'));
 setupHints(stage());
+installGuard(stage, () => curName);
 setMusicVolume(state.settings.musicVol);
 setQuietMode(state.settings.quiet);
 loadVoiceManifest();

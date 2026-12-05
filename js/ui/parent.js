@@ -1,6 +1,7 @@
 // 家長頁（在開場或休息、睡覺畫面長按左下角的鎖 3 秒）。這裡可以有文字。
 // 11/24：分頁（左邊一排分頁，右邊內容），最常用的放在「總覽」；記住上次看的分頁。
 import { div } from '../core/dom.js';
+import { errors, clearErrors } from '../core/guard.js';
 import { state, save, clearAll } from '../core/store.js';
 import { setMusicVolume, setQuietMode } from '../core/audio.js';
 import { clearRest, resting, restLeftMs, remainingMs } from '../core/session.js';
@@ -155,11 +156,20 @@ export function openParent(root, onClose) {
       ${timeMachineHtml()}
       ${sw('nolimit', '不限制每次遊玩時間')}
       ${field('測試', '<button id="perf" class="gray">立體引擎效能測試</button><button id="guide" class="gray">看「加到主畫面」引導</button><button id="gestAgain" class="gray">下次打開再練習手勢</button>')}
+      ${errLogHtml()}
       <p class="note">網址參數：?hour=20.5 假裝幾點、?date=2026-12-24 假裝哪天、?notts=1 不出聲、?debug=1 顯示語音事件、?guide 看安裝引導。</p>
       <h3 class="danger-h">危險區</h3>
       <button id="wipe" class="danger">清除全部進度</button>`,
   };
 
+  // 錯誤紀錄（12/05）：遊戲裡沒預期到的錯誤，記在這台裝置；回報問題時截這一塊給開發者
+  const errLogHtml = () => {
+    const log = errors();
+    const fmt = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    return `<h3>錯誤紀錄（這台裝置）</h3>${log.length
+      ? `<div class="errlog">${log.slice(0, 10).map((x) => `<div><b>${fmt(x.t)}</b> ${x.s || ''} ${x.w ? `〔${x.w}〕` : ''}<br><code>${x.m.replace(/</g, '&lt;')}</code>${x.at ? `<br><small>${x.at.replace(/</g, '&lt;')}</small>` : ''}</div>`).join('')}</div><button id="errClear" class="gray">清除錯誤紀錄</button>`
+      : '<p class="note">沒有錯誤 👍</p>'}`;
+  };
   const ledHtml = (l = syncLight()) => `<i class="led ${l.led}"></i><span class="led-tip">${l.tip}</span>`;
   p.innerHTML = `<nav class="ptabs">${TABS.map(([id, ic, label]) => `<button data-tab="${id}"><span class="ic">${ic}</span><span class="tl">${label}${id === 'sync' ? `<span class="sync-led">${ledHtml()}</span>` : ''}</span></button>`).join('')}</nav>
     <section class="pbody"></section><button class="close">✕ 關閉</button>`;
@@ -187,6 +197,7 @@ export function openParent(root, onClose) {
     // 開關
     body.querySelectorAll('.switch input').forEach((c) => c.addEventListener('change', () => { s[c.dataset.key] = c.checked; apply(); }));
     bindRest();
+    if ($('errClear')) $('errClear').onclick = () => { clearErrors(); show(tab); };
     if ($('sySave')) {
       const msg = (h) => { const st = body.querySelector('.sync-st'); if (st) st.innerHTML = h; };
       const run = (mode) => syncNow({ mode }).then(({ changed }) => {

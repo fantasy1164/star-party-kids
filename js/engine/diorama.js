@@ -678,7 +678,7 @@ export function createDiorama(opt = {}) {
   const api = {
     el, cam, world, view, walls, floor, o,
     addBox, addGable, addPanel, addSprite, addDecal, addPolygon, addTerrain, wallArt, alongWall, seal, groundAt, eyePos, gl: !!glS,
-    animateTo, rotateBy, faceQuadrant, quadrant, snap, apply, setTint, glow, zoomBy, view,
+    animateTo, rotateBy, faceQuadrant, quadrant, snap, apply, setTint, glow, zoomBy,
     onRotate(fn) { rotHooks.push(fn); },
     lock(on) { locked = on; },
     // 剛剛是在轉房間（不是點東西）：點擊事件要忽略

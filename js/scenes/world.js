@@ -5,6 +5,7 @@
 //   山上：動物園（參考木柵動物園，旁邊有纜車）
 // 跨區域：開車走高速公路，或到火車站坐火車；路上看窗外找東西（不用一直做決定）。
 import { createDiorama } from '../engine/diorama.js';
+import { logError } from '../core/guard.js';
 import { div, wait, burst, stageW, shuffle, pick, stageRect } from '../core/dom.js';
 import { speak } from '../core/voice.js';
 import { sfx, playMusic } from '../core/audio.js';
@@ -690,6 +691,11 @@ export async function mountTrip(root, app) {
     app.trip.location = to === 'city' ? (mode === 'train' ? 'train' : 'home') : ZONES[to].entry;
     app.go('town');
   } catch (e) {
-    if (alive) throw e;
+    if (alive) {
+      // 防卡死（12/05）：路程中出錯 → 記下來，回到出發的地方（app.trip.zone 還沒換）
+      console.error(e);
+      logError(e, `trip:${mode}`);
+      setTimeout(() => { if (alive) app.go('town'); }, 800);
+    }
   }
 }

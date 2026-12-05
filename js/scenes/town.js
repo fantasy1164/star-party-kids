@@ -7,6 +7,7 @@
 //   這次遊玩的第一趟走完整版，之後的路程走短版（繫安全帶＋自動開過去），轉場不會太長。
 // 一起玩：愷愷認路、岳岳煞車，兩個人同時有事做。
 import { createDiorama, lit } from '../engine/diorama.js';
+import { logError } from '../core/guard.js';
 import { div, wait, burst, stageW, shuffle, pick, toStage, stageRect } from '../core/dom.js';
 import { speak, isSpeaking, quietFor } from '../core/voice.js';
 import * as MUL from '../core/mult.js';
@@ -1419,7 +1420,12 @@ export async function mountRide(root, app) {
       if (alive) say('baba', 'ride_right_way', car.el);
     }
   } catch (e) {
-    if (alive) console.error(e);
+    if (alive) {
+      // 防卡死（12/05）：坐車途中出錯，不要停在半路（坐車時沒有回家鈕）→ 記下來，回到小鎮地圖
+      console.error(e);
+      logError(e, `ride:${vehicle}`);
+      setTimeout(() => { if (alive) app.go('town'); }, 800);
+    }
   }
 }
 
@@ -1510,10 +1516,11 @@ async function helmet(root, app, alive) {
   const scrim = div('scrim');
   const pnl = div('panel helmetpanel');
   root.append(scrim, pnl);
-  pnl.innerHTML = `<div class="hkid">${kidHead(id, 260)}<div class="hspot"></div></div><div class="hhelmet">${helmetSvg()}</div>`;
-  const node = div('panel-host', who.svg());
-  root.appendChild(node);
+  let node = null;
   try {
+    pnl.innerHTML = `<div class="hkid">${kidHead(id, 260)}<div class="hspot"></div></div><div class="hhelmet">${helmetSvg()}</div>`;
+    node = div('panel-host', babaSvg());
+    root.appendChild(node);
     await speak('baba', 'helmet_go', { node });
     if (!alive()) return;
     const hel = pnl.querySelector('.hhelmet'), spot = pnl.querySelector('.hspot');
@@ -1541,7 +1548,7 @@ async function helmet(root, app, alive) {
     setHint(null);
     if (alive()) await speak('baba', 'helmet_done', { node });
   } finally {
-    scrim.remove(); pnl.remove(); node.remove();
+    setHint(null); scrim.remove(); pnl.remove(); node?.remove();
   }
 }
 
@@ -1634,10 +1641,11 @@ export async function loadTask(root, app, job, alive) {
   const scrim = div('scrim');
   const pnl = div(`panel loadpanel ${job.cls || ''}`);
   root.append(scrim, pnl);
-  const node = div('panel-host', who.svg());
-  root.appendChild(node);
+  let node = null;
   const PW = 940;
   try {
+    node = div('panel-host', babaSvg());
+    root.appendChild(node);
     const bins = job.bins.map((b, i) => {
       const w = b.w || 230, h = b.h || 230;
       const gap = (PW - job.bins.reduce((t, x) => t + (x.w || 230), 0)) / (job.bins.length + 1);
@@ -1712,7 +1720,7 @@ export async function loadTask(root, app, job, alive) {
     sfx('sparkle');
     await speak('baba', job.done, { node });
   } finally {
-    scrim.remove(); pnl.remove(); node.remove(); setHint(null);
+    scrim.remove(); pnl.remove(); node?.remove(); setHint(null);
   }
 }
 
