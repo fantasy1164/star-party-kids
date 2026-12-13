@@ -730,7 +730,7 @@ async function bikeGame(R) {
 // 不會失敗：碰到雲只會停住，調好高度就能繼續往前飄
 async function balloonGame(R) {
   const { say, chk } = R;
-  const P = R.panel('balloonpanel', { host: 'piaopiao', hostSvg: PP() });
+  const P = R.panel('hdballoonpanel', { host: 'piaopiao', hostSvg: PP() });
   const el = P.el;
   const easy = easyNow(R);
   const gapH = easy ? 220 : 160;

@@ -200,6 +200,15 @@ const SFX = {
   sirenFire: (t, dest) => { tone(500, t, 1.3, { type: 'sawtooth', to: 1150, gain: 0.05, lp: 2000, attack: 0.1, release: 0.05, dest }); tone(1150, t + 1.3, 1.2, { type: 'sawtooth', to: 520, gain: 0.05, lp: 2000, attack: 0.02, release: 0.3, dest }); },
   // 警車：很快的上下滑（喔喔喔喔）
   sirenPolice: (t, dest) => { for (let i = 0; i < 9; i++) tone(700, t + i * 0.27, 0.26, { type: 'square', to: 1500, gain: 0.035, lp: 2600, attack: 0.01, release: 0.04, dest }); },
+  // 溪頭（12/13）的動物叫聲（合成的，不是錄音）
+  // 五色鳥：像敲木魚「叩、叩、叩、叩」，低低空空的
+  call_wuse: (t) => [0, 0.42, 0.84, 1.26].forEach((d) => { tone(392, t + d, 0.22, { gain: 0.5, attack: 0.004, to: 370 }); tone(784, t + d, 0.06, { gain: 0.08, type: 'triangle' }); }),
+  // 冠羽畫眉：清亮的口哨，往上滑再往下（像「to meet you」）
+  call_huamei: (t) => { tone(1500, t, 0.18, { to: 2300, gain: 0.22 }); tone(2300, t + 0.22, 0.14, { to: 1900, gain: 0.2 }); tone(1700, t + 0.42, 0.28, { to: 2600, gain: 0.2 }); },
+  // 赤腹松鼠：很快的「嘰嘰嘰嘰嘰」
+  call_squirrel: (t) => { for (let i = 0; i < 9; i++) noise(t + i * 0.07, 0.04, { freq: 3800, q: 6, gain: 0.35 }); },
+  // 梭德氏赤蛙：短短的「啾、啾啾」
+  call_frog: (t) => [0, 0.25, 0.38, 0.75, 0.88].forEach((d) => tone(2100, t + d, 0.07, { to: 1700, gain: 0.25, type: 'triangle' })),
   paddle: (t) => { noise(t, 0.35, { freq: 900, to: 300, q: 0.7, gain: 0.26 }); noise(t + 0.05, 0.25, { freq: 2600, q: 1.2, gain: 0.08 }); },
   splash: (t) => { noise(t, 0.6, { freq: 1500, to: 400, q: 0.5, gain: 0.3 }); },
   rowdrum: (t) => { kick(ctx, sfxBus, t, 0.7); tone(98, t, 0.25, { to: 70, gain: 0.25 }); },
@@ -452,6 +461,12 @@ const TRACKS = {
     style: 'quiet', bpm: 80, inst: 'musicbox', gain: 0.16,
     melody: seq('E5 . . B4 . . E5 . F#5 . G5 . . . . .  A5 . . G5 . . F#5 . E5 . D5 . . . . .  E5 . . B4 . . E5 . G5 . B5 . . . . .  A5 . G5 . F#5 . . D5 E5 . . . . . . .'),
     bass: seq('E3 . . . B2 . . . C3 . . . G2 . . .  D3 . . . A2 . . . B2 . . . . . . .  E3 . . . B2 . . . C3 . . . G2 . . .  A2 . . . B2 . . . E3 . . . . . . .'),
+  },
+  // 溪頭：森林裡慢慢的木琴，像鳥叫的短句
+  forest: {
+    style: 'bg', bpm: 88, inst: 'marimba', gain: 0.16,
+    melody: seq('G5 . . E5 G5 . . . A5 . G5 . E5 . . .  D5 . . . E5 . G5 . C5 . . . . . . .  G5 . . E5 G5 . . . C6 . A5 . G5 . . .  E5 . D5 . C5 . D5 . E5 . . . . . . .'),
+    bass: seq('C3 . . . G2 . . . A2 . . . E2 . . .  F2 . . . C3 . . . G2 . . . . . . .  C3 . . . G2 . . . A2 . . . E2 . . .  F2 . . . G2 . . . C3 . . . . . . .'),
   },
   // 晚晚說：很輕，讓小孩聽得清楚口令
   listen: {

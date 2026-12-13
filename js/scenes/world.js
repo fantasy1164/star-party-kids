@@ -25,6 +25,7 @@ import { seatbelt, placeBar } from './town.js';
 import { buildCities } from './worldcity.js';
 import { LAKE, BOARD } from '../art/lake.js';
 import { FAR_ICON, xiangxiangSvg, guiguiSvg, AIR, PH, HH, HD } from '../art/far.js';
+import { XT_ICON, XT, koukouSvg } from '../art/xitou.js';
 
 const S = (inner, vb = '0 0 100 100') => `<svg viewBox="${vb}" width="100%" height="100%">${inner}</svg>`;
 const tree = (c = '#4fbf6e') => S(`<rect x="34" y="70" width="12" height="38" rx="5" fill="#a9744f"/><circle cx="40" cy="48" r="34" fill="${c}"/><circle cx="28" cy="36" r="10" fill="#fff" opacity=".2"/>`, '0 0 80 110');
@@ -50,6 +51,7 @@ export const ZONES = {
   penghu: { icon: FAR_ICON.penghu, music: 'sea', entry: 'penghu' },   // 澎湖：坐飛機或坐船
   hehuan: { icon: FAR_ICON.hehuan, music: 'snow', entry: 'hehuan' },   // 合歡山：開山路
   huadong: { icon: FAR_ICON.huadong, music: 'lake', entry: 'huadong' },   // 花東：坐火車或開車
+  xitou: { icon: XT_ICON, music: 'forest', entry: 'xitou' },   // 溪頭（12/13）：開山路
 };
 // 各區域的地點（城市的在 town.js）
 const ZONE_PLACES = {
@@ -61,6 +63,7 @@ const ZONE_PLACES = {
   penghu: { penghu: { x: 470, y: 420, screen: 'penghu', icon: FAR_ICON.penghu, h: 120 } },
   hehuan: { hehuan: { x: 520, y: 380, screen: 'hehuan', icon: FAR_ICON.hehuan, h: 170 } },
   huadong: { huadong: { x: 430, y: 400, screen: 'huadong', icon: FAR_ICON.huadong, h: 200 } },
+  xitou: { xitou: { x: 470, y: 430, screen: 'xitou', icon: XT_ICON, h: 170 } },
 };
 export const zoneOfScreen = (screen) => {
   for (const [z, ps] of Object.entries(ZONE_PLACES)) for (const [id, p] of Object.entries(ps)) if (p.screen === screen) return [z, id];
@@ -85,9 +88,10 @@ function buildZone(zone) {
     penghu: 'background: radial-gradient(ellipse at 45% 50%, #e9d9a6 0 40%, #bfe9ff 40% 44%, #5ec3ee 44% 100%)',
     hehuan: 'background: radial-gradient(circle at 50% 45%, #ffffff, #dfeaf6 60%, #c9d9ec)',
     huadong: 'background: linear-gradient(90deg, #8fd36a 0 70%, #f2dca6 70% 74%, #3ea8e0 74% 100%)',
+    xitou: 'background: radial-gradient(circle at 50% 50%, #8fcf72, #5aa84a 70%, #3f8a3a)',
   };
-  const skirt = { suburb: '#a6d987', sea: '#5ec3ee', mountain: '#7fc86a', lake: '#7cc46a', airport: '#9fd27f', penghu: '#5ec3ee', hehuan: '#c9d9ec', huadong: '#8fd36a' }[zone];
-  const horizon = { suburb: 'nature', sea: 'sea', mountain: 'mountain', lake: 'mountain', airport: 'nature', penghu: 'sea', hehuan: 'mountain', huadong: 'mountain' }[zone];
+  const skirt = { suburb: '#a6d987', sea: '#5ec3ee', mountain: '#7fc86a', lake: '#7cc46a', airport: '#9fd27f', penghu: '#5ec3ee', hehuan: '#c9d9ec', huadong: '#8fd36a', xitou: '#4f9a44' }[zone];
+  const horizon = { suburb: 'nature', sea: 'sea', mountain: 'mountain', lake: 'mountain', airport: 'nature', penghu: 'sea', hehuan: 'mountain', huadong: 'mountain', xitou: 'mountain' }[zone];
   const dio = createDiorama({ gl: true, w: W, d: D, walls: false, zoom: 0.8, zmin: 0.45, zmax: 1.6, cy: 0.58, skirt, horizon, floorCss: floors[zone] });
   const markers = {};
   const P = ZONE_PLACES[zone];
@@ -201,6 +205,19 @@ function buildZone(zone) {
     dio.addSprite({ x: 880, y: 300, z: 1, w: 120, h: 70, shadow: 0, html: HD.dolphin });
     dio.addSprite({ x: 900, y: 560, z: 1, w: 140, h: 90, shadow: 0, html: HD.whale });
   }
+  if (zone === 'xitou') {
+    // 溪頭：三面環山的山谷、柳杉林、大學池和竹拱橋、銀杏林、空中走廊、躺下來休息的神木
+    for (const [x, y, w, h] of [[120, 80, 360, 320], [880, 120, 340, 300], [500, 20, 380, 280]]) dio.addSprite({ x, y, w, h, shadow: 0, html: peak('#3f8a3a', false) });
+    dio.addDecal({ x: 380, y: 300, w: 240, h: 170, z: 0.8, css: 'border-radius: 50%; background: radial-gradient(#7fd3ff, #3ea8e0); box-shadow: 0 0 0 10px #9be38a' });
+    dio.addDecal({ x: 380, y: 300, w: 240, h: 170, z: 1, html: `<svg viewBox="0 0 240 170" width="100%" height="100%"><path d="M30 110 Q120 30 210 110" stroke="#c9b06a" stroke-width="10" fill="none"/><path d="M30 110 Q120 44 210 110" stroke="#a9904a" stroke-width="5" fill="none"/></svg>` });
+    const p = P.xitou, tap = 'go:xitou';
+    for (let i = 0; i < 14; i++) dio.addSprite({ x: 100 + (i * 137) % 820, y: 120 + (i * 89) % 560, w: 70, h: 110, shadow: 0.4, html: XT.cedar });
+    for (let i = 0; i < 6; i++) dio.addSprite({ x: 700 + (i % 3) * 60, y: 520 + Math.floor(i / 3) * 70, w: 60, h: 80, shadow: 0.3, html: XT.ginkgo });
+    dio.addBox({ x: 160, y: 560, z: 120, w: 260, d: 14, h: 8, color: '#a9744f', tap });
+    [180, 270, 360].forEach((x) => dio.addBox({ x, y: 562, w: 10, d: 10, h: 120, color: '#8a8fa0', tap }));
+    dio.addSprite({ x: 820, y: 330, w: 140, h: 100, shadow: 0.3, tap, html: XT.logSide });
+    dio.addSprite({ x: p.x + 40, y: p.y + 20, z: 60, w: 110, h: 115, shadow: 0.2, tap, html: koukouSvg() });
+  }
   for (const [id, p] of Object.entries(P)) {
     markers[id] = dio.addSprite({ x: p.x, y: p.y, z: p.h + 60, w: 120, h: 120, html: `<div class="inner">${p.icon}</div>`, cls: 'marker place-mark', shadow: 0, tap: `go:${id}` });
   }
@@ -303,7 +320,7 @@ function polyAt(P, t) {
   return { x: P[0][0], y: P[0][1], dx: 1, dy: 0 };
 }
 // 四個可以去的地方（真實的相對位置）
-const TW_ZONES = { city: [620, 1000], suburb: [520, 1450], sea: [720, 2310], mountain: [1065, 455], lake: [820, 1210], airport: [800, 400], penghu: [230, 1520], hehuan: [930, 960], huadong: [1040, 1650] };   // 動物園在木柵（台北盆地東南邊的山上），101 在盆地裡
+const TW_ZONES = { city: [620, 1000], suburb: [520, 1450], sea: [720, 2310], mountain: [1065, 455], lake: [820, 1210], airport: [800, 400], penghu: [230, 1520], hehuan: [930, 960], huadong: [1040, 1650], xitou: [760, 1330] };   // 動物園在木柵（台北盆地東南邊的山上），101 在盆地裡
 // 以後會開放的地方
 const SOON = [];   // 11/26：全部開放了
 const cloudSvg = () => S(`<ellipse cx="60" cy="44" rx="42" ry="22" fill="#fff"/><ellipse cx="38" cy="38" rx="24" ry="20" fill="#fff"/><ellipse cx="80" cy="34" rx="22" ry="18" fill="#fff"/>`, '0 0 120 70');
@@ -459,7 +476,7 @@ export async function mountWorld(root, app) {
 // 怎麼去：澎湖要坐飛機或坐船；日月潭、合歡山只能開山路；其他開車或坐火車
 function travelModes(here, to) {
   if (here === 'penghu' || to === 'penghu') return ['plane', 'boat'];
-  if (['lake', 'hehuan'].includes(here) || ['lake', 'hehuan'].includes(to)) return ['car'];
+  if (['lake', 'hehuan', 'xitou'].includes(here) || ['lake', 'hehuan', 'xitou'].includes(to)) return ['car'];
   return ['car', 'train'];
 }
 const MODE_ART = { car: () => babaSvg(), train: () => PLACE_ICON.train, plane: () => AIR.plane, boat: () => ferrySvg() };
@@ -605,6 +622,7 @@ const SCENERY = {
   mountain: { things: { monkey: monkey(), cable: cablecar(), tree: tree('#3f9f5a'), tree2: tree() }, targets: ['monkey', 'cable'], sky: '#cfe8ff', ground: '#7fc86a', far: '#5aa84a' },
   lake: { things: { tea: LAKE.tea, deer: LAKE.deer, tree: tree('#3f9f5a'), mountain: LAKE.mountain }, targets: ['tea', 'deer'], sky: '#cfe8ff', ground: '#7fc86a', far: '#4f9a44' },
   airport: { things: { plane: AIR.plane, tower: TOWER, tree: tree(), building: building() }, targets: ['plane', 'tower'], sky: '#d6e8ff', ground: '#9fd27f', far: '#a9b8cc' },
+  xitou: { things: { cedar: XT.cedar, ginkgo: XT.ginkgo, squirrel: XT.squirrel, tree: tree('#3f9f5a') }, targets: ['ginkgo', 'squirrel'], sky: '#d6ecff', ground: '#5aa84a', far: '#3f8a3a' },
   huadong: { things: { balloon: FAR_ICON.huadong, dolphin: HD.dolphin, rice: HD.rice, tree: tree('#3f9f5a') }, targets: ['balloon', 'dolphin'], sky: '#cfe8ff', ground: '#8fd36a', far: '#3ea8e0' },
   penghu: { things: { lighthouse: lighthouse(), gull: seagull(), boat: sailboat(), turtle: PH.turtle }, targets: ['lighthouse', 'turtle'], sky: '#bfe6ff', ground: '#5ec3ee', far: '#3ea8e0' },
   hehuan: { things: { pine: PINE, snowpeak: peak('#7aa0c8', true), tree: tree('#3f9f5a'), mountain: LAKE.mountain }, targets: ['pine', 'snowpeak'], sky: '#e6f0fa', ground: '#dfeaf6', far: '#7aa0c8' },
@@ -639,7 +657,7 @@ export async function mountTrip(root, app) {
     root.appendChild(scene);
     const things = scene.querySelector('.tthings'), look = scene.querySelector('.tlook');
     playMusic(mode === 'car' ? 'drive' : 'trip');
-    if (to === 'hehuan' && mode === 'car') scene.classList.add('curvy');
+    if ((to === 'hehuan' || to === 'xitou') && mode === 'car') scene.classList.add('curvy');
     await say(mode === 'plane' ? 'trip_go_fly' : mode === 'boat' ? 'trip_go_sail' : `trip_go_${to}`);
     if (to === 'lake' && mode === 'car') { scene.classList.add('curvy'); await carSick(root, say, () => alive); if (!alive) return; }
     const targets = shuffle(sc.targets.slice());
